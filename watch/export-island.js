@@ -31,6 +31,8 @@ const smoothAreas=[
   {name:"Athena's grove", west:-32, east:16, south:28, north:64, trailFrom:36},
   {name:'Eastern headland', west:12, east:44, south:20, north:72},
   {name:'Palace approach', west:4, east:40, south:96, north:116, trailFrom:96, meetSouth:true},
+  {name:'Northwest uplands', west:-52, east:8, south:92, north:120, sand:true},
+  {name:'Northern ridge', west:-24, east:40, south:116, north:144, sand:true},
 ];
 const areaCells=smoothAreas.map(area=>{
   const col=(area.west-west)/4, row=(area.south-south)/4;
