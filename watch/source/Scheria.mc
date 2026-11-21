@@ -288,8 +288,19 @@ class ScheriaView extends WatchUi.View {
 
     private function elevation(x as Float,z as Float) as Float {
         if (atCauseway(x,z)) { return .15f; }
-        var packed=packedAt(x,z);
-        return packed==0 ? -.27f : (packed/4)*.25f;
+        var col=Math.floor((x-IslandData.WEST)*.25f).toNumber();
+        var row=Math.floor((z-IslandData.SOUTH)*.25f).toNumber();
+        var packed=cell(col,row);
+        if (packed==0) { return -.27f; }
+        var shape=hillShape(col,row);
+        if (shape==0) { return (packed/4)*.25f; }
+        var u=(x-(IslandData.WEST+col*4))*.25f;
+        var v=(z-(IslandData.SOUTH+row*4))*.25f;
+        var a=shape&63;
+        var b=(shape>>6)&63;
+        var c=(shape>>12)&63;
+        var d=(shape>>18)&63;
+        return (u>=v ? a+(b-a)*u+(c-b)*v : a+(c-d)*u+(d-a)*v)*.25f;
     }
 
     private function canWalk(x as Float,z as Float) as Boolean {
@@ -655,6 +666,13 @@ class ScheriaView extends WatchUi.View {
         if (countAsTerrain) { mTerrainDraws++; }
     }
 
+    private function hillShape(col as Number,row as Number) as Number {
+        var x=col-IslandData.HILL_COL;
+        var z=row-IslandData.HILL_ROW;
+        if (x<0 || x>=IslandData.HILL_WIDTH || z<0 || z>=IslandData.HILL_HEIGHT) { return 0; }
+        return IslandData.HILLS[z*IslandData.HILL_WIDTH+x];
+    }
+
     private function tile(dc as Dc,col as Number,row as Number) as Void {
         var packed=cell(col,row);
         if (packed==0) { return; }
@@ -678,23 +696,51 @@ class ScheriaView extends WatchUi.View {
             var blue=(shade&255)-shadow*2;
             shade=(red<<16)|(green<<8)|blue;
         }
-        if (mCamY>height) {
-            terrainFace(dc,true,fogColour(shade,depth),x,height,z,x+4.0f,height,z,x+4.0f,height,z+4.0f,x,height,z+4.0f);
+        var shape=hillShape(col,row);
+        var h0=height; var h1=height; var h2=height; var h3=height;
+        if (shape!=0) {
+            h0=(shape&63)*.25f;
+            h1=((shape>>6)&63)*.25f;
+            h2=((shape>>12)&63)*.25f;
+            h3=((shape>>18)&63)*.25f;
         }
-        var edgeZ=mCamZ<z ? z : z+4.0f;
-        if (mCamZ<z || mCamZ>z+4.0f) {
-            var adjacent=cell(col,row+(mCamZ<z ? -1 : 1));
-            var lower=adjacent==0 ? -.27f : (adjacent/4)*.25f;
-            if (height>lower) {
-                terrainFace(dc,true,fogColour(0x9a8b73,depth),x,height,edgeZ,x+4.0f,height,edgeZ,x+4.0f,lower,edgeZ,x,lower,edgeZ);
+        if (mCamY>h0 || mCamY>h1 || mCamY>h2 || mCamY>h3) {
+            var colour=fogColour(shade,depth);
+            if (h0+h2==h1+h3) {
+                terrainFace(dc,true,colour,x,h0,z,x+4.0f,h1,z,x+4.0f,h2,z+4.0f,x,h3,z+4.0f);
+            } else {
+                terrainFace(dc,true,colour,x,h0,z,x+4.0f,h1,z,x+4.0f,h2,z+4.0f,x+4.0f,h2,z+4.0f);
+                terrainFace(dc,true,colour,x,h0,z,x+4.0f,h2,z+4.0f,x,h3,z+4.0f,x,h3,z+4.0f);
             }
         }
-        var edgeX=mCamX<x ? x : x+4.0f;
+        if (mCamZ<z || mCamZ>z+4.0f) {
+            var near=mCamZ<z;
+            var otherRow=near ? row-1 : row+1;
+            var adjacent=cell(col,otherRow);
+            var other=hillShape(col,otherRow);
+            var lower=adjacent==0 ? -.27f : (adjacent/4)*.25f;
+            var lowA=other==0 ? lower : ((other>>(near ? 18 : 0))&63)*.25f;
+            var lowB=other==0 ? lower : ((other>>(near ? 12 : 6))&63)*.25f;
+            var a=near ? h0 : h3;
+            var b=near ? h1 : h2;
+            var edge=near ? z : z+4.0f;
+            if (a>lowA || b>lowB) {
+                terrainFace(dc,true,fogColour(0x9a8b73,depth),x,a,edge,x+4.0f,b,edge,x+4.0f,lowB,edge,x,lowA,edge);
+            }
+        }
         if (mCamX<x || mCamX>x+4.0f) {
-            var sideCell=cell(col+(mCamX<x ? -1 : 1),row);
-            var low=sideCell==0 ? -.27f : (sideCell/4)*.25f;
-            if (height>low) {
-                terrainFace(dc,true,fogColour(0x897d68,depth),edgeX,height,z,edgeX,height,z+4.0f,edgeX,low,z+4.0f,edgeX,low,z);
+            var near=mCamX<x;
+            var otherCol=near ? col-1 : col+1;
+            var adjacent=cell(otherCol,row);
+            var other=hillShape(otherCol,row);
+            var lower=adjacent==0 ? -.27f : (adjacent/4)*.25f;
+            var lowA=other==0 ? lower : ((other>>(near ? 6 : 0))&63)*.25f;
+            var lowB=other==0 ? lower : ((other>>(near ? 12 : 18))&63)*.25f;
+            var a=near ? h0 : h1;
+            var b=near ? h3 : h2;
+            var edge=near ? x : x+4.0f;
+            if (a>lowA || b>lowB) {
+                terrainFace(dc,true,fogColour(0x897d68,depth),edge,a,z,edge,b,z+4.0f,edge,lowB,z+4.0f,edge,lowA,z);
             }
         }
     }
