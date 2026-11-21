@@ -25,6 +25,7 @@ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
   sunShade.push(Math.round(coverage/4));
 }
 const smoothAreas=[
+  {name:'River mouth and washing pools', west:-48, east:20, south:-12, north:36, sand:true},
   {name:'West hillside', west:-40, east:0, south:36, north:96},
   {name:"Athena's grove", west:-32, east:16, south:28, north:64, trailFrom:36},
   {name:'Palace approach', west:4, east:40, south:96, north:116, trailFrom:96, meetSouth:true},
@@ -34,7 +35,8 @@ const areaCells=smoothAreas.map(area=>{
   const cols=(area.east-area.west)/4, rows=(area.north-area.south)/4;
   if(![col,row,cols,rows].every(Number.isInteger)||cols<=0||rows<=0||col<0||row<0||col+cols>width||row+rows>height)
     throw Error(`${area.name} must cover whole tiles inside the map`);
-  return {col,row,cols,rows,trailRow:area.trailFrom===undefined?height:(area.trailFrom-south)/4,meetSouth:area.meetSouth};
+  return {col,row,cols,rows,trailRow:area.trailFrom===undefined?height:(area.trailFrom-south)/4,
+    meetSouth:area.meetSouth,sand:area.sand};
 });
 const hillWest=Math.min(...areaCells.map(a=>a.col)), hillSouth=Math.min(...areaCells.map(a=>a.row));
 const hillWidth=Math.max(...areaCells.map(a=>a.col+a.cols))-hillWest;
@@ -43,7 +45,7 @@ function hillCell(col,row) {
   if(col<0 || col>=width || row<0 || row>=height)return false;
   const material=tiles[row*width+col]%4;
   return areaCells.some(a=>col>=a.col&&col<a.col+a.cols&&row>=a.row&&row<a.row+a.rows&&
-    (material===1 || (material===3 && row>=a.trailRow)));
+    (material===1 || (material===2 && a.sand) || (material===3 && row>=a.trailRow)));
 }
 function corner(col,row,tileRow,fallback) {
   const cells=[[col-1,row-1],[col,row-1],[col-1,row],[col,row]];
