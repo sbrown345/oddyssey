@@ -28,6 +28,7 @@ const smoothAreas=[
   {name:'River mouth and washing pools', west:-48, east:20, south:-12, north:36, sand:true},
   {name:'West hillside', west:-40, east:0, south:36, north:96},
   {name:"Athena's grove", west:-32, east:16, south:28, north:64, trailFrom:36},
+  {name:'Eastern headland', west:12, east:44, south:20, north:72},
   {name:'Palace approach', west:4, east:40, south:96, north:116, trailFrom:96, meetSouth:true},
 ];
 const areaCells=smoothAreas.map(area=>{
