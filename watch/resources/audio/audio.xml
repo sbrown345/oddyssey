@@ -1,0 +1,6 @@
+<resources>
+    <audios>
+        <audio id="ScheriaTheme" filename="scheria.wav"/>
+        <audio id="Arrival" filename="arrival.wav"/>
+    </audios>
+</resources>

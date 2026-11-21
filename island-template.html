@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore Scheria</title>
+<style>
+:root {color-scheme:light dark}
+body{margin:0;color:var(--foreground,CanvasText);font:15px/1.45 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding-block:12px}
+h1{font:600 clamp(2.8rem,9vw,5rem)/1 Georgia,serif;letter-spacing:-.055em;margin:0 0 .18em}
+p{margin:.25em 0 .8em}
+.intro{max-width:60ch}.panel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+section{min-width:0;border-radius:10px;background:#1b2d3a;color:#f3eada;padding:11px}
+canvas{display:block;width:100%;height:auto;border-radius:6px;image-rendering:pixelated;background:#22485a}
+h2{font:600 1.3rem/1.15 Georgia,serif;margin:0 0 8px}
+#place{margin:8px 0 6px;min-height:1.4em}
+.controls,.stops{display:flex;flex-wrap:wrap;gap:6px}
+button{background:#324b58;color:#fff1d6;border:1px solid #728783;border-radius:5px;padding:6px 9px;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #efc884;outline-offset:2px}
+.stops{margin-top:8px}.stops button{font-size:.83rem}
+small{display:block;margin-top:6px;color:#d8e3db}
+@media(max-width:510px){.panel{grid-template-columns:1fr}.map-panel canvas{max-width:340px;margin:auto}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Explore Scheria</h1>
+  <p class="intro">Walk the island from the river mouth to Arete’s hall. The map shows your position and the terrain chunks around you. The coastline is drawn for this adaptation.</p>
+  <div class="panel">
+    <section aria-label="Walk around Scheria">
+      <canvas id="view" width="152" height="152" role="img" aria-label="Live, third-person 3D view of Scheria"></canvas>
+      <h2 id="place" aria-live="polite">River mouth and olive shelter</h2>
+      <div class="controls">
+        <button data-action="left">Turn left</button><button data-action="forward">Walk</button><button data-action="back">Back</button><button data-action="right">Turn right</button>
+      </div>
+      <small>Use the buttons or arrow keys. <span id="elevation"></span></small>
+    </section>
+    <section class="map-panel" aria-labelledby="map-heading">
+      <h2 id="map-heading">Island map</h2>
+      <canvas id="map" width="252" height="280" role="img" aria-label="Island map with the route, player heading and nearby terrain chunks"></canvas>
+      <div class="stops" aria-label="Jump to a location">
+        <button data-stop="0">1 River mouth</button><button data-stop="1">2 Washing pools</button><button data-stop="2">3 Athena’s grove</button><button data-stop="3">4 Twin harbours</button><button data-stop="4">5 Arete’s hall</button>
+      </div>
+      <small>Lighter land is higher. Outlined squares show the active chunks. Select a stop to jump there.</small>
+    </section>
+  </div>
+</main>
+<script>/* ISLAND_CODE */</script>
+</body>
+</html>

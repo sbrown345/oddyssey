@@ -1,0 +1,25 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="icon.png"/>
+    <bitmap id="GoldDog" filename="goldDog.png"/>
+    <bitmap id="SilverDog" filename="silverDog.png"/>
+    <bitmap id="Athena" filename="athena.png"/>
+    <bitmap id="Rigging" filename="rigging.png"/>
+    <bitmap id="BeachedShip" filename="beachedShip.png"/>
+    <bitmap id="Ridge" filename="ridge.png"/>
+    <bitmap id="Olive" filename="olive.png"/>
+    <bitmap id="Poplar" filename="poplar.png"/>
+    <bitmap id="Boat" filename="boat.png"/>
+    <bitmap id="Rock" filename="rock.png"/>
+    <bitmap id="Reeds" filename="reeds.png"/>
+    <bitmap id="Well" filename="well.png"/>
+    <bitmap id="Nausicaa" filename="nausicaa.png"/>
+    <bitmap id="Hero0" filename="hero0.png"/>
+    <bitmap id="Hero1" filename="hero1.png"/>
+    <bitmap id="Hero2" filename="hero2.png"/>
+    <bitmap id="Hero3" filename="hero3.png"/>
+    <bitmap id="Hero4" filename="hero4.png"/>
+    <bitmap id="Hero5" filename="hero5.png"/>
+    <bitmap id="Hero6" filename="hero6.png"/>
+    <bitmap id="Hero7" filename="hero7.png"/>
+    <bitmap id="Sky" filename="sky.png" automaticPalette="false"/>
+</drawables>
