@@ -27,13 +27,14 @@ for(let j=0;j<height;j++)for(let i=0;i<width;i++){
 const smoothAreas=[
   {name:'West hillside', west:-40, east:0, south:36, north:96},
   {name:"Athena's grove", west:-32, east:16, south:28, north:64, trailFrom:36},
+  {name:'Palace approach', west:4, east:40, south:96, north:116, trailFrom:96, meetSouth:true},
 ];
 const areaCells=smoothAreas.map(area=>{
   const col=(area.west-west)/4, row=(area.south-south)/4;
   const cols=(area.east-area.west)/4, rows=(area.north-area.south)/4;
   if(![col,row,cols,rows].every(Number.isInteger)||cols<=0||rows<=0||col<0||row<0||col+cols>width||row+rows>height)
     throw Error(`${area.name} must cover whole tiles inside the map`);
-  return {col,row,cols,rows,trailRow:area.trailFrom===undefined?height:(area.trailFrom-south)/4};
+  return {col,row,cols,rows,trailRow:area.trailFrom===undefined?height:(area.trailFrom-south)/4,meetSouth:area.meetSouth};
 });
 const hillWest=Math.min(...areaCells.map(a=>a.col)), hillSouth=Math.min(...areaCells.map(a=>a.row));
 const hillWidth=Math.max(...areaCells.map(a=>a.col+a.cols))-hillWest;
@@ -44,8 +45,13 @@ function hillCell(col,row) {
   return areaCells.some(a=>col>=a.col&&col<a.col+a.cols&&row>=a.row&&row<a.row+a.rows&&
     (material===1 || (material===3 && row>=a.trailRow)));
 }
-function corner(col,row,fallback) {
+function corner(col,row,tileRow,fallback) {
   const cells=[[col-1,row-1],[col,row-1],[col-1,row],[col,row]];
+  const join=tileRow===row && areaCells.some(a=>a.meetSouth&&a.row===row&&col>a.col&&col<a.col+a.cols);
+  if(join&&hillCell(col-1,row)&&hillCell(col,row)) {
+    const left=tiles[(row-1)*width+col-1], right=tiles[(row-1)*width+col];
+    if(left&&right)return Math.round(((left>>2)+(right>>2))/2);
+  }
   if (!cells.every(([x,z])=>hillCell(x,z))) return fallback;
   return Math.round(cells.reduce((sum,[x,z])=>sum+(tiles[z*width+x]>>2),0)/4);
 }
@@ -53,7 +59,7 @@ const hills=[];
 for(let row=hillSouth;row<hillSouth+hillHeight;row++){
   for(let col=hillWest;col<hillWest+hillWidth;col++){
     const height=tiles[row*width+col]>>2;
-    const corners=[[col,row],[col+1,row],[col+1,row+1],[col,row+1]].map(([x,z])=>corner(x,z,height));
+    const corners=[[col,row],[col+1,row],[col+1,row+1],[col,row+1]].map(([x,z])=>corner(x,z,row,height));
     const shape=hillCell(col,row)&&corners.some(h=>h!==height);
     hills.push(shape ? corners.reduce((bits,h,i)=>bits|(h<<(i*6)),0) : 0);
   }
