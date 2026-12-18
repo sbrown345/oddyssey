@@ -2,17 +2,17 @@
 
 Tap the ground to walk. Swipe left or right to turn, then press START or swipe up to recenter. Press UP or swipe down to build a panorama. Drag sideways to move the panorama, or use UP and DOWN. BACK closes the panorama or the map. Tap Menu at the top of the walking view for Resume, Island map, Sound, and Quit Scheria. Tap Sound to cycle Music, Effects, and Off. Effects mode plays a short chime when a panorama is ready.
 
-The watch build ports Lantern Camera's double-buffered scenery rebuild. Terrain and landmarks draw into the back buffer in timer slices. The previous view stays visible until the completed buffer and its camera can be swapped together. In between, the view draws the held backdrop and projects the player over it.
+The watch build uses a double-buffered scenery rebuild (adapted from [monkeyjump](https://github.com/sbrown345/monkeyjump)'s `demos/lantern-camera`). Terrain and landmarks draw into the back buffer in timer slices. The previous view stays visible until the completed buffer and its camera can be swapped together. In between, the view draws the held backdrop and projects the player over it.
 
-From the Oddyssey directory, regenerate the terrain and build with Monkeyjump.
+From the Oddyssey directory, regenerate the terrain and build with [monkeyjump](https://github.com/sbrown345/monkeyjump) (set `MONKEYJUMP_DIR`, default `../monkeyjump`).
 
 ```sh
 bun watch/export-island.js
 bun watch/export-sprites.js
 bun watch/export-audio.js
-bun ../monkeyjump/src/cli.ts build watch --typecheck 3
-bun ../monkeyjump/src/cli.ts build watch --typecheck 3 --release
-bun ../monkeyjump/src/cli.ts run watch/bin/Scheria.prg 'wait 650ms; tap 253 285; wait 1300ms; swipe right; press enter; wait 650ms'
+bun "${MONKEYJUMP_DIR:-../monkeyjump}/src/cli.ts" build watch --typecheck 3
+bun "${MONKEYJUMP_DIR:-../monkeyjump}/src/cli.ts" build watch --typecheck 3 --release
+bun "${MONKEYJUMP_DIR:-../monkeyjump}/src/cli.ts" run watch/bin/Scheria.prg 'wait 650ms; tap 253 285; wait 1300ms; swipe right; press enter; wait 650ms'
 ```
 
 The exterior uses a packed height grid, a bounded window of terrain and reusable projection points. Terrain submission is bounded by the nearby tile window and split across timer calls. Whole tiles outside the viewing cone are rejected and faces crossing the near plane are clipped. There is no per-row polygon cutoff. The scenery buffer includes projected sun shadows. The player shadow is reprojected against the terrain on walking frames.
