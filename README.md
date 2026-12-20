@@ -2,6 +2,30 @@
 
 A 3D walking explorer of Scheria—the Phaeacian island from the *Odyssey*—built for the Garmin fēnix 9 Pro 51 mm alongside a browser explorer and ray-traced island renders.
 
+## Walk to Twin Harbours
+
+<p align="center">
+  <a href="media/oddyssey.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/walker.png">
+    <img src="media/walk.png" width="32%" alt="Walking upstream to the washing pools and turning the camera.">
+  </picture></a>
+  <a href="media/oddyssey.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/ships.png">
+    <img src="media/panorama.png" width="32%" alt="A full turn from the ships past the grove and back to the harbour.">
+  </picture></a>
+  <a href="media/oddyssey.mp4"><img src="media/map.png" width="32%" alt="The island map marks the player at Twin Harbours."></a>
+</p>
+
+**[Watch the full walk with music (MP4, 49 seconds)](media/oddyssey.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
+
+Tap the riverbank to walk to the washing pools. Swipe sideways to turn, then swipe up to bring the camera behind you. The path climbs past the well in Athena’s grove and drops down to the ships.
+
+At 0:29 the watch app starts drawing four views. Drag sideways to look all the way around. At 0:45 the player opens **Menu → Island map**. The ring marks the end of the walk.
+
+![All four panorama panels side by side, from the harbour walls and ships to the trees and well on the ridge.](media/horizon.png)
+
+These are the four panels from the watch app laid out in one strip. Here’s the same harbour in the desktop ray tracer.
+
 ![Twin harbours of Scheria](renders/twin-harbours.png)
 
 ## What's in this repository
