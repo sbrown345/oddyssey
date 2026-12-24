@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -25,6 +26,7 @@ class ScheriaView extends WatchUi.View {
     var mHud as Number=HUD_OFF;
     var mFound as Number=0;
     private var mPlace as Number=0;
+    private var mNearest as Number=0;
     private var mHudTimer as Timer.Timer;
     private var mPanels as Array<BufferedBitmap> or Null;
     var mPanSector as Number=-1;
@@ -206,20 +208,26 @@ class ScheriaView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    private function isFound(place as Number) as Boolean {
+        return (mFound>>place)&1==1;
+    }
+
     private function lookForPlaces() as Void {
+        var closest=100000.0f;
         for (var s=0;s<IslandData.STOPS.size();s++) {
-            if ((mFound>>s)&1==1) { continue; }
             var stop=IslandData.STOPS[s];
             var dx=IslandData.ROUTE_X[stop]-mPlayerX;
             var dz=IslandData.ROUTE_Z[stop]-mPlayerZ;
-            if (dx*dx+dz*dz>FIND_RADIUS*FIND_RADIUS) { continue; }
-            mFound|=1<<s;
-            mPlace=s;
-            Application.Storage.setValue("found",mFound);
-            mSound.chime();
-            showHud(HUD_FOUND);
-            return;
+            var distance=dx*dx+dz*dz;
+            if (distance<closest) { mNearest=s; closest=distance; }
         }
+        if (closest>FIND_RADIUS*FIND_RADIUS || isFound(mNearest)) { return; }
+        mPlace=mNearest;
+        mFound|=1<<mPlace;
+        Application.Storage.setValue("found",mFound);
+        mSound.chime();
+        if (Attention has :vibrate) { Attention.vibrate([new Attention.VibeProfile(60,200)]); }
+        showHud(HUD_FOUND);
     }
 
     function dragPanorama(event as DragEvent) as Boolean {
@@ -1151,7 +1159,7 @@ class ScheriaView extends WatchUi.View {
         }
         dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
         for(var i=0;i<IslandData.STOPS.size();i++) {
-            dc.setColor((mFound>>i)&1==1 ? 0xffedbf : 0x4a5a4c,Graphics.COLOR_TRANSPARENT);
+            dc.setColor(isFound(i) ? 0xffedbf : 0x4a5a4c,Graphics.COLOR_TRANSPARENT);
             var stop = IslandData.STOPS[i];
             var sx = originX+(IslandData.ROUTE_X[stop]-IslandData.WEST)*size*.25f;
             var sy = originY-(IslandData.ROUTE_Z[stop]-IslandData.SOUTH)*size*.25f;
@@ -1249,19 +1257,68 @@ class ScheriaView extends WatchUi.View {
         return foundCount(mFound)+" of "+IslandData.STOPS.size()+" found";
     }
 
+    private function drawPointer(dc as Dc,x as Float,y as Float,towardX as Float,towardY as Float,size as Float) as Void {
+        var backX=x-towardX*size;
+        var backY=y-towardY*size;
+        var wideX=towardY*size*.6f;
+        var wideY=towardX*size*.6f;
+        var leftX=backX-wideX;
+        var leftY=backY+wideY;
+        var rightX=backX+wideX;
+        var rightY=backY-wideY;
+        dc.setColor(0xf0c070,Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[x,y],[leftX,leftY],[rightX,rightY]]);
+        dc.setColor(0x1c3444,Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawLine(x,y,leftX,leftY);
+        dc.drawLine(leftX,leftY,rightX,rightY);
+        dc.drawLine(rightX,rightY,x,y);
+        dc.setPenWidth(1);
+    }
+
+    private function drawTarget(dc as Dc,w as Number,h as Number) as Void {
+        var stop=IslandData.STOPS[mNearest];
+        var x=IslandData.ROUTE_X[stop].toFloat();
+        var z=IslandData.ROUTE_Z[stop].toFloat();
+        var dx=x-mHeldX;
+        var dz=z-mHeldZ;
+        var depth=dx*mHeldSin+dz*mHeldCos;
+        var side=dx*mHeldCos-dz*mHeldSin;
+        var size=w*.055f;
+        var rim=w*.5f-size;
+        var awayX=side;
+        var awayY=-depth;
+        if (depth>=.7f) {
+            var factor=mFocus*2.0f/depth;
+            awayX=factor*side;
+            awayY=mHorizon*2.0f+factor*(mHeldY-elevation(x,z))-h*.5f;
+        }
+        var away=Math.sqrt(awayX*awayX+awayY*awayY).toFloat();
+        if (depth>=.7f && away<rim) {
+            drawPointer(dc,w*.5f+awayX,h*.5f+awayY,0.0f,1.0f,size);
+        } else {
+            awayX/=away;
+            awayY/=away;
+            drawPointer(dc,w*.5f+awayX*rim,h*.5f+awayY*rim,awayX,awayY,size);
+        }
+    }
+
     private function drawHud(dc as Dc,w as Number,h as Number) as Void {
         var centre=Graphics.TEXT_JUSTIFY_CENTER;
+        var found=isFound(mNearest);
+        if (!found && mPanSector<0) { drawTarget(dc,w,h); }
         if (mHud>=HUD_FOUND) {
             var ending=mHud==HUD_ENDING;
             dc.setColor(0x1c3444,Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(0,0,w,h*.37f);
             dc.setColor(0xf0c070,Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w*.5f,h*.07f,Graphics.FONT_XTINY,ending ? "Journey's end" : IslandData.LABELS[mPlace],centre);
+            dc.fillRectangle(0,0,w,h*.14f);
+            dc.drawText(w*.5f,h*.147f,Graphics.FONT_XTINY,ending ? "Journey's end" : IslandData.LABELS[mPlace],centre);
+            dc.setColor(0x1c3444,Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w*.5f,h*.065f,Graphics.FONT_XTINY,"FOUND · "+foundCount(mFound)+" of "+IslandData.STOPS.size(),centre);
             dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w*.5f,h*.15f,Graphics.FONT_XTINY,ending ? "The Phaeacians ready a" : IslandData.TALES[mPlace*2],centre);
-            dc.drawText(w*.5f,h*.222f,Graphics.FONT_XTINY,ending ? "ship to take you home." : IslandData.TALES[mPlace*2+1],centre);
-            dc.setColor(0x9fb8b4,Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w*.5f,h*.295f,Graphics.FONT_XTINY,foundLabel(),centre);
+            dc.drawText(w*.5f,h*.22f,Graphics.FONT_XTINY,ending ? "The Phaeacians ready a" : IslandData.TALES[mPlace*2],centre);
+            dc.drawText(w*.5f,h*.29f,Graphics.FONT_XTINY,ending ? "ship to take you home." : IslandData.TALES[mPlace*2+1],centre);
             return;
         }
         var busy=mPanSector>=0 || mRenderRow>=-1;
@@ -1275,21 +1332,9 @@ class ScheriaView extends WatchUi.View {
             var dz=mPlayerZ-Math.cos(mHeading)*5.5f-mHeldZ;
             if (dx*dx+dz*dz>1.0f) { status="START: follow    Menu"; }
         }
-        dc.drawText(w*.5f,h*.10f,Graphics.FONT_XTINY,IslandData.LABELS[nearestPlace()],centre);
-        dc.drawText(w*.5f,h*.174f,Graphics.FONT_XTINY,status,centre);
-    }
-
-    private function nearestPlace() as Number {
-        var near=0;
-        var closest=100000.0f;
-        for (var s=0;s<IslandData.STOPS.size();s++) {
-            var stop=IslandData.STOPS[s];
-            var dx=IslandData.ROUTE_X[stop]-mPlayerX;
-            var dz=IslandData.ROUTE_Z[stop]-mPlayerZ;
-            var distance=dx*dx+dz*dz;
-            if (distance<closest) { near=s; closest=distance; }
-        }
-        return near;
+        dc.drawText(w*.5f,h*.10f,Graphics.FONT_XTINY,IslandData.LABELS[mNearest],centre);
+        if (!found) { dc.drawText(w*.5f,h*.174f,Graphics.FONT_XTINY,"Not found yet",centre); }
+        dc.drawText(w*.5f,found ? h*.174f : h*.248f,Graphics.FONT_XTINY,status,centre);
     }
 }
 
