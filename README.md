@@ -1,5 +1,7 @@
 # Oddyssey (Explore Scheria)
 
+> **Game / tech demo.** **Purpose:** Prove that a watch can draw a whole hilly 3D island, with sun shadows and landmarks, and still walk you across it smoothly. **Goal:** Give you a reason to cross the entire island, by finding six places from the *Odyssey* on the way from the beach to the palace.
+
 A 3D walking explorer of Scheria—the Phaeacian island from the *Odyssey*—built for the Garmin fēnix 9 Pro 51 mm alongside a browser explorer and ray-traced island renders.
 
 ## Walk to Twin Harbours
@@ -30,7 +32,7 @@ These are the four panels from the watch app laid out in one strip. Here’s the
 
 ## What's in this repository
 
-- **`watch/`** — Connect IQ watch app ([watch/README.md](watch/README.md)): tap the ground to walk, swipe to turn, capture panoramas, and open the island map. Uses a packed height grid, frustum/near-plane clipping, projected sun shadows, and a double-buffered timer-sliced scenery rebuild.
+- **`watch/`** — Connect IQ watch app ([watch/README.md](watch/README.md)): tap the ground to walk, swipe to turn, find six places from the story, capture panoramas, and open the island map. Uses a packed height grid, frustum/near-plane clipping, projected sun shadows, and a double-buffered timer-sliced scenery rebuild.
 - **`explore-scheria.html` / `scheria-geometry.js`** — Interactive browser explorer and shared procedural island geometry.
 - **`renders/`** — Desktop ray-traced renders of the same island geometry (`twin-harbours.png`, `athenas-grove.png`, `aretes-hearth.png`, `river-mouth.png`, `washing-pools.png`).
 
