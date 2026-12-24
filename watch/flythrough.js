@@ -52,8 +52,8 @@ async function buildCaptureApp(dir) {
   const source = await Bun.file(viewFile).text();
   const anchor = '    function recenter() as Void {';
   const playerDraw = '        if (mPanSector<0) { drawPlayer(dc,w); }';
-  const statusDraw = '        dc.drawText(w*.5f,h*.174f,Graphics.FONT_XTINY,status,Graphics.TEXT_JUSTIFY_CENTER);';
-  for (const line of [anchor, playerDraw, statusDraw]) {
+  const hudDraw = '        drawHud(dc,w,h);';
+  for (const line of [anchor, playerDraw, hudDraw]) {
     if (source.split(line).length !== 2) throw new Error('Scheria capture hook needs updating near ' + line.trim());
   }
   const hook = `    function flightPose(x as Float,z as Float,yaw as Float,lift as Float) as Void {
@@ -66,8 +66,7 @@ async function buildCaptureApp(dir) {
     }
 
 `;
-  await Bun.write(viewFile, source.replace(anchor, hook + anchor).replace(playerDraw, '')
-    .replace(/^        var status=mPanSector[^\n]*\n/m, '').replace(statusDraw, ''));
+  await Bun.write(viewFile, source.replace(anchor, hook + anchor).replace(playerDraw, '').replace(hudDraw, ''));
 
   const build = Bun.spawn([process.execPath, join(monkeyjump, 'src/cli.ts'), 'build', dir, '--typecheck', '3', '--release'], {
     cwd: monkeyjump,

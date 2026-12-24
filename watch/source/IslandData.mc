@@ -195,4 +195,5 @@ module IslandData {
         0,11,24,37,46,55
     ] as Array<Number>;
     const LABELS = ["River mouth", "Washing pools", "Athena's grove", "Twin harbours", "Marketplace", "Arete's hall"] as Array<String>;
+    const TALES = ["Washed ashore, alone.", "Find six places on the path.", "Nausicaa washed here,", "and gave you clothes.", "Wait here, Nausicaa", "said, until I reach town.", "A harbour on each side,", "and ships pulled up to dry.", "Stone paving and oars.", "These people love ships.", "Gold and silver dogs", "guard it. Ask the queen."] as Array<String>;
 }

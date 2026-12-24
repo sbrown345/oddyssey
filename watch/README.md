@@ -1,6 +1,8 @@
 # Explore Scheria exterior
 
-Tap the ground to walk. Swipe left or right to turn, then press START or swipe up to recenter. Press UP or swipe down to build a panorama. Drag sideways to move the panorama, or use UP and DOWN. BACK closes the panorama or the map. Tap Menu at the top of the walking view for Resume, Island map, Sound, and Quit Scheria. Tap Sound to cycle Music, Effects, and Off. Effects mode plays a short chime when a panorama is ready.
+Tap the ground to walk. Swipe left or right to turn, then press START or swipe up to recenter. Press UP or swipe down to build a panorama. Drag sideways to move the panorama, or use UP and DOWN. BACK closes the panorama or the map. The island has six places to find along the trail. Walk up to one to read its story. The island map shows found places as light dots and the rest as dark ones. The app remembers them, and starts a new search the next time you open it after finding all six.
+
+The place name and controls appear for a few seconds when you stop, turn or recenter. Tap the top of the walking view at any time for the menu, with Resume, Island map, Sound, and Quit Scheria. Tap Sound to cycle Music, Effects, and Off. Effects mode plays a short chime when a panorama is ready or you find a place.
 
 The watch build uses a double-buffered scenery rebuild (adapted from [monkeyjump](https://github.com/sbrown345/monkeyjump)'s `demos/lantern-camera`). Terrain and landmarks draw into the back buffer in timer slices. The previous view stays visible until the completed buffer and its camera can be swapped together. In between, the view draws the held backdrop and projects the player over it.
 

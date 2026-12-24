@@ -60,7 +60,7 @@ class ScheriaSound {
         }
     }
 
-    function panoramaReady() as Void {
+    function chime() as Void {
         if (mVisible && mMode==EFFECTS) { mStartup.start(method(:playCue),100,false); }
     }
 

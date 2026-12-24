@@ -109,5 +109,6 @@ const costs=`import Toybox.Lang;\n\nmodule IslandData {\n    const WEST = ${west
   `    const HILL_COL = ${hillWest};\n    const HILL_ROW = ${hillSouth};\n    const HILL_WIDTH = ${hillWidth};\n    const HILL_HEIGHT = ${hillHeight};\n`+field("HILLS",hills)+
   field('TILES',tiles)+field('SUN_SHADE',sunShade)+field('ROUTE_X',route.map(p=>p[0]))+field('ROUTE_Z',route.map(p=>p[1]))+
   field('ROUTE_Y',route.map(([x,z])=>Math.round(groundHeight(x,z)*4)))+field('STOPS',locations)+
-  `    const LABELS = ["River mouth", "Washing pools", "Athena's grove", "Twin harbours", "Marketplace", "Arete's hall"] as Array<String>;\n}\n`;
+  `    const LABELS = ["River mouth", "Washing pools", "Athena's grove", "Twin harbours", "Marketplace", "Arete's hall"] as Array<String>;\n`+
+  `    const TALES = ["Washed ashore, alone.", "Find six places on the path.", "Nausicaa washed here,", "and gave you clothes.", "Wait here, Nausicaa", "said, until I reach town.", "A harbour on each side,", "and ships pulled up to dry.", "Stone paving and oars.", "These people love ships.", "Gold and silver dogs", "guard it. Ask the queen."] as Array<String>;\n}\n`;
 await Bun.write(new URL('source/IslandData.mc',import.meta.url),costs);

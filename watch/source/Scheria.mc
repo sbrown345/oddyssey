@@ -16,6 +16,16 @@ class ScheriaApp extends Application.AppBase {
 
 class ScheriaView extends WatchUi.View {
     const PAN_SIDE=160;
+    const WALK_SPEED=6.9f;
+    const FIND_RADIUS=6.0f;
+    const HUD_OFF=0;
+    const HUD_HINT=1;
+    const HUD_FOUND=2;
+    const HUD_ENDING=3;
+    var mHud as Number=HUD_OFF;
+    var mFound as Number=0;
+    private var mPlace as Number=0;
+    private var mHudTimer as Timer.Timer;
     private var mPanels as Array<BufferedBitmap> or Null;
     var mPanSector as Number=-1;
     var mPanReady as Boolean=false;
@@ -52,14 +62,13 @@ class ScheriaView extends WatchUi.View {
     private var mDestinationX as Float = 0.0f;
     private var mDestinationZ as Float = 0.0f;
     private var mWalking as Boolean = false;
-    private var mGait as Number = 0;
+    private var mWalkMs as Number = 0;
     private var mBuffers as Array<BufferedBitmap> or Null;
     private var mFront as Number = 0;
     private var mReady as Boolean = false;
     private var mWidth as Number = 0;
     private var mHeight as Number = 0;
     private var mRenderTimer as Timer.Timer;
-    private var mWalkTimer as Timer.Timer;
     private var mRenderRow as Number = -2;
     private var mColumn as Number = 0;
     private var mRow as Number = 0;
@@ -106,7 +115,9 @@ class ScheriaView extends WatchUi.View {
         mClip3=[mClip5[0],mClip5[1],mClip5[2]];
         mClip4=[mClip5[0],mClip5[1],mClip5[2],mClip5[3]];
         mRenderTimer = new Timer.Timer();
-        mWalkTimer = new Timer.Timer();
+        mHudTimer = new Timer.Timer();
+        var found=Application.Storage.getValue("found");
+        if (found instanceof Number && foundCount(found)<IslandData.STOPS.size()) { mFound=found; }
         mPanTimer = new Timer.Timer();
         mSound=new ScheriaSound();
         mRidge=WatchUi.loadResource(Rez.Drawables.Ridge) as BitmapResource;
@@ -150,11 +161,13 @@ class ScheriaView extends WatchUi.View {
     function onShow() as Void {
         mSound.show();
         if (!mReady) { System.println("#SC launch pano-audio-check"); recenter(); }
+        if (mHud!=HUD_OFF) { showHud(mHud); }
     }
 
     function onHide() as Void {
         mSound.hide();
         stopWalking();
+        mHudTimer.stop();
         mPanTimer.stop();
         mPanMoving=false;
         if (mPanSector>=0 || mPanReady) { exitPanorama(); }
@@ -165,8 +178,47 @@ class ScheriaView extends WatchUi.View {
 
     private function stopWalking() as Void {
         if (mWalking) {
-            mWalkTimer.stop();
             mWalking = false;
+            hint();
+        }
+    }
+
+    private function foundCount(found as Number) as Number {
+        var count=0;
+        for (var s=0;s<IslandData.STOPS.size();s++) { count+=(found>>s)&1; }
+        return count;
+    }
+
+    private function showHud(hud as Number) as Void {
+        mHud=hud;
+        mHudTimer.stop();
+        mHudTimer.start(method(:hudDone),hud==HUD_HINT ? 3000 : 7000,false);
+        WatchUi.requestUpdate();
+    }
+
+    private function hint() as Void {
+        if (mHud<=HUD_HINT) { showHud(HUD_HINT); }
+    }
+
+    function hudDone() as Void {
+        if (mHud==HUD_FOUND && foundCount(mFound)==IslandData.STOPS.size()) { showHud(HUD_ENDING); return; }
+        mHud=HUD_OFF;
+        WatchUi.requestUpdate();
+    }
+
+    private function lookForPlaces() as Void {
+        for (var s=0;s<IslandData.STOPS.size();s++) {
+            if ((mFound>>s)&1==1) { continue; }
+            var stop=IslandData.STOPS[s];
+            var dx=IslandData.ROUTE_X[stop]-mPlayerX;
+            var dz=IslandData.ROUTE_Z[stop]-mPlayerZ;
+            if (dx*dx+dz*dz>FIND_RADIUS*FIND_RADIUS) { continue; }
+            mFound|=1<<s;
+            mPlace=s;
+            Application.Storage.setValue("found",mFound);
+            mSound.chime();
+            showHud(HUD_FOUND);
+            return;
         }
     }
 
@@ -215,6 +267,7 @@ class ScheriaView extends WatchUi.View {
         }
         stopWalking();
         mHeading += direction*.25f;
+        hint();
         WatchUi.requestUpdate();
     }
 
@@ -337,26 +390,30 @@ class ScheriaView extends WatchUi.View {
             mHeading=Math.atan2(dx,dz).toFloat();
             if (!mWalking) {
                 mWalking=true;
-                mWalkTimer.start(method(:walkTick),55,true);
+                mWalkMs=System.getTimer();
+                if (mHud==HUD_HINT) { mHud=HUD_OFF; mHudTimer.stop(); }
             }
             WatchUi.requestUpdate();
             return;
         }
     }
 
-    function walkTick() as Void {
+    private function walk() as Void {
+        var now=System.getTimer();
+        var stride=(now-mWalkMs)*.001f*WALK_SPEED;
+        if (stride>.7f) { stride=.7f; }
+        mWalkMs=now;
         var dx=mDestinationX-mPlayerX;
         var dz=mDestinationZ-mPlayerZ;
         var length=Math.sqrt(dx*dx+dz*dz).toFloat();
-        var fraction=length>.38f ? .38f/length : 1.0f;
+        var fraction=length>stride ? stride/length : 1.0f;
         var nx=mPlayerX+dx*fraction;
         var nz=mPlayerZ+dz*fraction;
-        if (!canWalk(nx,nz)) { stopWalking(); WatchUi.requestUpdate(); return; }
+        if (!canWalk(nx,nz)) { stopWalking(); return; }
         mPlayerX=nx;
         mPlayerZ=nz;
-        mGait=(mGait+1)%4;
+        lookForPlaces();
         if (fraction==1.0f) { stopWalking(); }
-        WatchUi.requestUpdate();
     }
 
     function panorama() as Void {
@@ -449,6 +506,7 @@ class ScheriaView extends WatchUi.View {
         var buffers=mBuffers;
         if (buffers==null || mRenderRow>=-1) { return; }
         stopWalking();
+        hint();
         mMap=false;
         mCos=Math.cos(mHeading).toFloat();
         mSin=Math.sin(mHeading).toFloat();
@@ -526,6 +584,7 @@ class ScheriaView extends WatchUi.View {
         mHeldCos=mCos;
         mHeldSin=mSin;
         mReady=true;
+        if (mRebuilds==0) { lookForPlaces(); }
         mRebuilds++;
         mRenderTimer.stop();
         WatchUi.requestUpdate();
@@ -1092,13 +1151,15 @@ class ScheriaView extends WatchUi.View {
         }
         dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
         for(var i=0;i<IslandData.STOPS.size();i++) {
+            dc.setColor((mFound>>i)&1==1 ? 0xffedbf : 0x4a5a4c,Graphics.COLOR_TRANSPARENT);
             var stop = IslandData.STOPS[i];
             var sx = originX+(IslandData.ROUTE_X[stop]-IslandData.WEST)*size*.25f;
             var sy = originY-(IslandData.ROUTE_Z[stop]-IslandData.SOUTH)*size*.25f;
             dc.fillCircle(sx,sy,w*.012f);
         }
+        dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(originX+(x-IslandData.WEST)*size*.25f,originY-(z-IslandData.SOUTH)*size*.25f,w*.025f);
-        dc.drawText(w*.5f,h*.07f,Graphics.FONT_XTINY,"Scheria",Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w*.5f,h*.07f,Graphics.FONT_XTINY,foundLabel(),Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w*.5f,h*.81f,Graphics.FONT_XTINY,"Tap to return",Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -1134,7 +1195,7 @@ class ScheriaView extends WatchUi.View {
         if (direction<0) { direction+=8; }
         var hero=mHero[direction];
         var width=height*hero.getWidth()/hero.getHeight();
-        var gait=mWalking ? (mGait<2 ? 2 : 0) : 0;
+        var gait=mWalking && (mWalkMs/110)%2==0 ? 2 : 0;
         drawPlayerShadow(dc);
         dc.drawScaledBitmap(x-width*.5f,y-height*.97f-gait,width,height,hero);
     }
@@ -1149,7 +1210,7 @@ class ScheriaView extends WatchUi.View {
             var done=System.getTimer();
             if (mPanFirstFrame) {
                 mPanFirstFrame=false;
-                mSound.panoramaReady();
+                mSound.chime();
                 System.println("#SC panorama ms="+(done-mPanStartMs)+" sound="+mSound.mMode+
                     " x="+mPlayerX.format("%.1f")+" z="+mPlayerZ.format("%.1f"));
             }
@@ -1177,8 +1238,48 @@ class ScheriaView extends WatchUi.View {
             dc.drawText(w*.5f,h*.45f,Graphics.FONT_SMALL,"Scheria",Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
+        if (mWalking) { walk(); }
         dc.drawScaledBitmap(0,0,w,h,buffers[mFront]);
         if (mPanSector<0) { drawPlayer(dc,w); }
+        drawHud(dc,w,h);
+        if (mWalking) { WatchUi.requestUpdate(); }
+    }
+
+    private function foundLabel() as String {
+        return foundCount(mFound)+" of "+IslandData.STOPS.size()+" found";
+    }
+
+    private function drawHud(dc as Dc,w as Number,h as Number) as Void {
+        var centre=Graphics.TEXT_JUSTIFY_CENTER;
+        if (mHud>=HUD_FOUND) {
+            var ending=mHud==HUD_ENDING;
+            dc.setColor(0x1c3444,Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(0,0,w,h*.37f);
+            dc.setColor(0xf0c070,Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w*.5f,h*.07f,Graphics.FONT_XTINY,ending ? "Journey's end" : IslandData.LABELS[mPlace],centre);
+            dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w*.5f,h*.15f,Graphics.FONT_XTINY,ending ? "The Phaeacians ready a" : IslandData.TALES[mPlace*2],centre);
+            dc.drawText(w*.5f,h*.222f,Graphics.FONT_XTINY,ending ? "ship to take you home." : IslandData.TALES[mPlace*2+1],centre);
+            dc.setColor(0x9fb8b4,Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w*.5f,h*.295f,Graphics.FONT_XTINY,foundLabel(),centre);
+            return;
+        }
+        var busy=mPanSector>=0 || mRenderRow>=-1;
+        if (mHud==HUD_OFF && !busy) { return; }
+        dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
+        var status="Menu";
+        if (mPanSector>=0) { status="Building panorama"; }
+        else if (busy) { status="Recentering"; }
+        else {
+            var dx=mPlayerX-Math.sin(mHeading)*5.5f-mHeldX;
+            var dz=mPlayerZ-Math.cos(mHeading)*5.5f-mHeldZ;
+            if (dx*dx+dz*dz>1.0f) { status="START: follow    Menu"; }
+        }
+        dc.drawText(w*.5f,h*.10f,Graphics.FONT_XTINY,IslandData.LABELS[nearestPlace()],centre);
+        dc.drawText(w*.5f,h*.174f,Graphics.FONT_XTINY,status,centre);
+    }
+
+    private function nearestPlace() as Number {
         var near=0;
         var closest=100000.0f;
         for (var s=0;s<IslandData.STOPS.size();s++) {
@@ -1188,10 +1289,7 @@ class ScheriaView extends WatchUi.View {
             var distance=dx*dx+dz*dz;
             if (distance<closest) { near=s; closest=distance; }
         }
-        dc.setColor(0xffedbf,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w*.5f,h*.10f,Graphics.FONT_XTINY,IslandData.LABELS[near],Graphics.TEXT_JUSTIFY_CENTER);
-        var status=mPanSector>=0 ? "Building panorama" : mRenderRow>=-1 ? "Recentering" : "Elev. "+elevation(mPlayerX,mPlayerZ).format("%.1f")+"    Menu";
-        dc.drawText(w*.5f,h*.174f,Graphics.FONT_XTINY,status,Graphics.TEXT_JUSTIFY_CENTER);
+        return near;
     }
 }
 
