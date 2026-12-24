@@ -15,14 +15,14 @@ A 3D walking explorer of Scheria—the Phaeacian island from the *Odyssey*—bui
     <source media="(prefers-reduced-motion: reduce)" srcset="media/ships.png">
     <img src="media/panorama.png" width="32%" alt="A full turn from the ships past the grove and back to the harbour.">
   </picture></a>
-  <a href="media/oddyssey.mp4"><img src="media/map.png" width="32%" alt="The island map marks the player at Twin Harbours."></a>
+  <a href="media/oddyssey.mp4"><img src="media/map.png" width="32%" alt="The island map shows four of the six places found, with a ring round the player at Twin Harbours."></a>
 </p>
 
-**[Watch the full walk with music (MP4, 49 seconds)](media/oddyssey.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
+**[Watch the full walk with music (MP4, 48 seconds)](media/oddyssey.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
 
-Tap the riverbank to walk to the washing pools. Swipe sideways to turn, then swipe up to bring the camera behind you. The path climbs past the well in Athena’s grove and drops down to the ships.
+Tap the riverbank to walk to the washing pools. Swipe sideways to turn, then swipe up to bring the camera behind you. The path climbs past the well in Athena’s grove and drops down to the ships. Each place you reach tells its part of the story.
 
-At 0:29 the watch app starts drawing four views. Drag sideways to look all the way around. At 0:45 the player opens **Menu → Island map**. The ring marks the end of the walk.
+At 0:30 the watch app starts drawing four views. Drag sideways to look all the way around. At 0:44 the player opens **Menu → Island map**. The ring marks the end of the walk, and the two dark dots are the places still to find.
 
 ![All four panorama panels side by side, from the harbour walls and ships to the trees and well on the ridge.](media/horizon.png)
 
