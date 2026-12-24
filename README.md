@@ -49,3 +49,5 @@ bun watch/flythrough.js out/scheria-flythrough.png
 ```
 
 See [watch/README.md](watch/README.md) for watch controls and renderer notes.
+
+To see how it works while you walk, run `mj web watch out/oddyssey.html --build --debug`, open the page and press **DevTools**. **Island** shows the whole island from above, with the six places, the camera and the ground it draws. **Picture** takes one view apart from the sky to the hero, and **Panorama** wraps the last panorama into a small planet.
