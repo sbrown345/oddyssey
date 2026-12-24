@@ -42,7 +42,7 @@ class ScheriaView extends WatchUi.View {
     const DARK_STONE = 0x8a6858;
     var mPlayerX as Float = IslandData.ROUTE_X[0].toFloat();
     var mPlayerZ as Float = IslandData.ROUTE_Z[0].toFloat();
-    var mHeading as Float = 0.0f;
+    var mHeading as Float = .16f;
     var mRebuilds as Number = 0;
     var mHeldX as Float = 0.0f;
     var mHeldY as Float = 0.0f;
@@ -688,7 +688,7 @@ class ScheriaView extends WatchUi.View {
         var material=packed%4;
         var shade=mLand[(col+row*3)%4];
         if (material==2) { shade=0xc5b598; }
-        if (material==3) { shade=(col+row)%2==0 ? SAND : 0xb99a73; }
+        if (material==3) { shade=row%2==0 ? SAND : 0xb99a73; }
         var shadow=IslandData.SUN_SHADE[row*IslandData.WIDTH+col];
         if (shadow!=0) {
             var red=((shade>>16)&255)-shadow*6;
